@@ -14,6 +14,7 @@ async function loadImage(source,name,idx=-1,state=null){
  const next=new Image();next.src=source;await next.decode();
  if(next.width<64||next.height<64||Math.max(next.width/next.height,next.height/next.width)>8)throw Error('Tamaño incompatible');
  if(state){
+  if(state.opts.retreat==null)state.opts.retreat=2.5;
   if(state.opts.hold==null)state.opts.hold=2.5;
   if(state.opts.lift==null)state.opts.lift=70;
   if(!state.opts.textColor)state.opts.textColor='#ffffff';
@@ -37,7 +38,7 @@ async function loadImage(source,name,idx=-1,state=null){
   for(let k of options){if(!(k in state.opts))continue;const el=$(k);if(el.type==='checkbox')el.checked=!!state.opts[k];else el.value=state.opts[k]}
  }else if(idx>=0){
   lot=idx===1;$('names').checked=true;$('fontScale').value=100;$('rise').value=80;$('textColor').value='#ffffff';$('lift').value=70;$('lotName').value=lot?'Lote 07':'';
-  $('pins').checked=true;$('tipLight').checked=true;$('duration').value=8;$('hold').value=2.5;$('ease').value='ease';$('dash').value=lot?13:19;
+  $('pins').checked=true;$('tipLight').checked=true;$('duration').value=8;$('retreat').value=2.5;$('hold').value=2.5;$('ease').value='ease';$('dash').value=lot?13:19;
   if(idx===0){
    pts=[point(485,656,-10,-17),point(498,703,7,-15),point(369,785,26,-41),point(454,868,-59,-33),point(634,987,-77,-48),point(710,1015,-27,0),point(752,1018,-14,-1)];
    pts[2].stop=true;pts[0].name='Malecón';pts[0].ly=-194;pts[2].ly=-199;pts[2].name='Costera';pts.at(-1).name='Bahía Norte';
@@ -72,5 +73,5 @@ $('reverse').onclick=()=>{setMode('pen');sel=-1;edit(()=>{pts.reverse().forEach(
 $('route').onclick=()=>type(false);$('lot').onclick=()=>type(true);
 function type(l){sel=-1;edit(()=>lot=l);setMode('pen')}
 $('solid').onclick=()=>{dashed=false;sync();paint()};$('dashed').onclick=()=>{dashed=true;sync();paint()};
-for(let k of options)$(k).oninput=()=>{if((k==='duration'||k==='hold')&&playing)begin=performance.now()-1000*progress*clipSeconds();if(['dim','desat'].includes(k))bg();sync();paint()};
+for(let k of options)$(k).oninput=()=>{if(['duration','hold','retreat','camtype','camera'].includes(k)&&playing)begin=performance.now()-1000*progress*clipSeconds();if(['dim','desat'].includes(k))bg();sync();paint()};
 

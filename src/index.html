@@ -113,13 +113,14 @@
 <article><h2>Animación</h2>
 <label class="row">Cámara<select id="camtype"><option value="follow">Seguir línea</option><option value="pull">Retroceso</option><option value="fixed">Cámara fija</option></select></label>
 <label class="slider" ><span>Acercamiento <output></output></span><input type="range" id="camera" min="0" max="250" step="1" value="80" data-unit=" %" aria-label="Acercamiento"></label><label class="slider" ><span>Recorrido <output></output></span><input type="range" id="duration" min="2" max="20" step="0.5" value="8" data-unit=" s" aria-label="Duración del recorrido"></label>
+<label class="slider"><span>Alejamiento <output></output></span><input type="range" id="retreat" min="1.5" max="4" step="0.5" value="2.5" data-unit=" s" aria-label="Duración del alejamiento"></label>
 <label class="slider"><span>Pausa final <output></output></span><input type="range" id="hold" min="2" max="3" step="0.5" value="2.5" data-unit=" s" aria-label="Pausa final"></label>
 <label class="slider"><span>Elevar pin <output></output></span><input type="range" id="lift" min="0" max="100" value="70" data-unit=" %" aria-label="Elevación del pin"></label>
 <label class="row">Ritmo<select id="ease"><option value="ease">Suave</option><option value="linear">Constante</option><option value="fast">Salida rápida</option></select></label>
 </article>
 
 <article><div class="row" style="margin:0 0 12px"><span>Duración total</span><output id="fullTime"></output></div><button id="runMotion" class="primary">Ver animación</button></article>
-<p class="assist">Seguir línea centra la punta y ajusta el acercamiento cerca de los bordes. Deja margen alrededor del recorrido. El zoom del lienzo solo sirve para editar.</p>
+<p class="assist">Con Seguir línea, la cámara se aleja al llegar al destino. La pausa final empieza cuando ya se ve todo el recorrido.</p>
 </div>
 </div>
 </aside></main>

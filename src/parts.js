@@ -14,7 +14,7 @@ Object.assign(icons,{
 });
 const ico=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[id]+'"/></svg>';
 document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',ico(b.dataset.i)));
-const options=['font','fontScale','names','rise','textColor','lift','lotName','camtype','width','color','depth','camera','glow','shine','glass','pool','tipLight','duration','hold','ease','dim','desat','cloud','pins','dash'];
+const options=['font','fontScale','names','rise','textColor','lift','lotName','camtype','width','color','depth','camera','glow','shine','glass','pool','tipLight','duration','retreat','hold','ease','dim','desat','cloud','pins','dash'];
 const themes=[
  ['Oro al atardecer','#ffbe62',4,85,83,90,78,15,35,9,87,false],
  ['Perímetro de luz','#e1ff70',6,92,65,16,72,17,33,12,63,true],
@@ -28,7 +28,15 @@ $('preset').onchange=()=>theme(num('preset'));
 for(let c of ['#ffc066','#ffffff','#83f3ed','#c6ff67','#ff7854']){let b=document.createElement('button');b.style.setProperty('--c',c);b.title='Color '+c;b.onclick=()=>{$('color').value=c;paint()};$('swatches').append(b)}
 const press=(s,v)=>$(s).setAttribute('aria-pressed',String(v));
 function valid(){return pts.length>=(lot?3:2)&&total>1}
-function clipSeconds(){return num('duration')+num('hold')}
+function retreatSeconds(){return $('camtype').value==='follow'&&num('camera')>0?num('retreat'):0}
+function activeSeconds(){return num('duration')+retreatSeconds()}
+function clipSeconds(){return activeSeconds()+num('hold')}
+function inFinalHold(value){return value*clipSeconds()>=activeSeconds()-1e-8}
+function retreatFraction(value){
+ const seconds=retreatSeconds();
+ if(!seconds)return 0;
+ return smooth5((value*clipSeconds()-num('duration'))/seconds)
+}
 function motionFraction(value){return cl(value*clipSeconds()/num('duration'))}
 function clock(){$('fullTime').textContent=clipSeconds().toFixed(1)+' s';$('progress').value=Math.round(progress*1000);$('clock').textContent=(clipSeconds()*progress).toFixed(1)+' / '+clipSeconds().toFixed(1)+' s';bar($('progress'))}
 function paint(){if(!img)return;clock();render(progress,!!mode);guides()}
@@ -36,9 +44,9 @@ function bar(el){el.style.setProperty('--f',((+el.value- +el.min)/(+el.max- +el.
 function sync(){document.querySelectorAll('input[type=range]').forEach(bar);buttons();clock()}
 function tick(t){
  if(!playing)return;
- const wasStill=motionFraction(progress)>=1;
+ const wasStill=inFinalHold(progress);
  progress=cl((t-begin)/1000/clipSeconds());
- if(wasStill&&motionFraction(progress)>=1)clock();else paint();
+ if(wasStill&&inFinalHold(progress))clock();else paint();
  if(progress>=1){if($('loop').getAttribute('aria-pressed')==='true'){begin=t}else{stop();return}}
  t0=requestAnimationFrame(tick)
 }

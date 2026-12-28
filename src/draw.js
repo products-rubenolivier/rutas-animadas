@@ -125,10 +125,11 @@ function pathLine(end,t){
  blob(p.x,p.y,78*B,14*B,c,h*.78);blob(p.x,p.y,24*B,12*B,'#fffddb',h)}
 }
 function render(pr=progress,editing=false){
+ const overview=retreatFraction(pr);
  pr=motionFraction(pr);
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.save();let t=pr*num('duration');
  const f=editing?1:routeFraction(pr),plan=makeLabelPlan();
- tracking(f,pr,editing,plan);g.imageSmoothingQuality="high";g.drawImage(photo,0,0,W,H);
+ tracking(f,pr,editing,plan,overview);g.imageSmoothingQuality="high";g.drawImage(photo,0,0,W,H);
  if(num('cloud')){g.save();g.globalAlpha=num('cloud')/100;g.drawImage(fog,(-.22+smooth5(pr)*.12)*W,(-.08-smooth5(pr)*.055)*H,W*1.31,H*1.24);g.restore()}
  if(total>.1){
   let end=total*f,arrival=editing?1:smooth5((pr-.804)/.105),p=center();

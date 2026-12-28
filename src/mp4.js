@@ -23,7 +23,7 @@ function packMovie(parts,config,keys){
 }
 async function encode(){
  if(!window.VideoEncoder||!window.VideoFrame)return record();
- const fps=30,n=Math.round(clipSeconds()*fps),moving=Math.round(num('duration')*fps),cfg={codec:W*H>3500000?'avc1.420034':'avc1.420032',width:W,height:H,bitrate:videoRate(W,H,$('quality').value==='max'),framerate:fps,avc:{format:'avc'},latencyMode:'realtime',hardwareAcceleration:'prefer-software'};
+ const fps=30,n=Math.round(clipSeconds()*fps),moving=Math.round(activeSeconds()*fps),cfg={codec:W*H>3500000?'avc1.420034':'avc1.420032',width:W,height:H,bitrate:videoRate(W,H,$('quality').value==='max'),framerate:fps,avc:{format:'avc'},latencyMode:'realtime',hardwareAcceleration:'prefer-software'};
  if(!(await VideoEncoder.isConfigSupported(cfg)).supported){
   cfg.hardwareAcceleration='no-preference';
   if(!(await VideoEncoder.isConfigSupported(cfg)).supported)return record();

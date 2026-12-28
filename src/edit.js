@@ -7,6 +7,7 @@ function buttons(){
  press('preview',!mode);
  $('station').hidden=lot;$('station').disabled=pts.length<2;
  $('dashCtrl').hidden=!dashed;
+ $('retreat').closest('label').hidden=!retreatSeconds();
  $('camera').closest('label').hidden=$('camtype').value==='fixed';
  $('undo').disabled=!historyBack.length;$('redo').disabled=!historyNext.length;
  $('reverse').disabled=pts.length<2;$('out').disabled=$('play').disabled=$('preview').disabled=!valid();

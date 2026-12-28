@@ -63,7 +63,7 @@ function fitAxis(ideal,span,edge){
  if(ideal>span-r)return span-(span-ideal+r)**2/(4*r);
  return ideal
 }
-function tracking(frac,t,editing,plan){
+function tracking(frac,t,editing,plan,overview=0){
  const amount=num('camera')/100,kind=$('camtype').value;
  if(editing||!total||amount===0||kind==='fixed')return;
  if(kind==='pull'){
@@ -78,7 +78,7 @@ function tracking(frac,t,editing,plan){
  const upperMargin=Math.max(plan.size*1.6,H*.085);
  const needed=above?Math.max(1,(H*.595-upperMargin)/above):zoom;
  const finish=smooth5((t-.55)/.31);
- const z=lot?lerp(zoom,1,smooth5((t-.59)/.41)):lerp(zoom,Math.min(zoom,needed),finish);
+ const z=lerp(zoom,Math.min(zoom,needed),finish);
  const targetY=lerp(.505,Math.max(.505,Math.min(.61,(above*Math.min(zoom,needed)+upperMargin)/H)),finish);
  const xpan=x=>fitAxis(x*z-W*.5,(z-1)*W,W);
  const ypan=y=>fitAxis(y*z-H*targetY,(z-1)*H,H);
@@ -100,7 +100,12 @@ function tracking(frac,t,editing,plan){
   dx=correct(dx,x/w,W,tip.x*z-exactX);
   dy=correct(dy,y/w,H,tip.y*z-exactY)
  }
- g.translate(-dx,-dy);g.scale(z,z)
+ // Pull back from the actual arrival transform, with zero speed at both ends.
+ // The same scale ratio on both axes keeps the entire frame within the photo.
+ if(overview>=1)return;
+ const scale=Math.pow(z,1-overview);
+ const ratio=z>1.000001?(scale-1)/(z-1):1-overview;
+ g.translate(-dx*ratio,-dy*ratio);g.scale(scale,scale)
 }
 function stations(f,editing){
  if(lot||!yes('pins'))return;
