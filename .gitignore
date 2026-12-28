@@ -1,0 +1,11 @@
+/Rutas.html
+*.mp4
+*.webm
+*.json
+*.ttf
+*.otf
+*.woff
+*.woff2
+node_modules/
+.DS_Store
+Thumbs.db

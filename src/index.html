@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Rutas animadas</title>
+<style>@@CSS@@</style>
+<body class="starting"><header>
+
+<div class="brand"><img id="monogram" src="data:image/svg+xml;base64,@@LOGO@@" alt="RO"></div>
+
+<span id="fileName"></span>
+<div class="group actions"><button id="newProject" data-i="plus">Nuevo<span> proyecto</span></button><button id="openSaved" data-i="folder">Abrir proyecto</button>
+<button id="upload" data-i="photo">Abrir<span> imagen</span></button>
+<button id="saveLocal" title="Guardar proyecto JSON" aria-label="Guardar proyecto JSON" data-i="save"><span>Guardar</span></button>
+<button id="out" class="primary" data-i="down">Exportar</button></div>
+<input type="file" id="file" hidden accept="image/jpeg,image/png,image/webp,.json">
+</header>
+<section id="welcome" aria-label="Inicio">
+<input id="photoFile" type="file" hidden accept="image/jpeg,image/png,image/webp">
+<input id="savedFile" type="file" hidden accept=".json">
+<div id="dropArea">
+<svg id="topo" viewBox="0 0 930 290" preserveAspectRatio="none" aria-hidden="true"></svg>
+<svg class="heroRoute" viewBox="0 0 930 290" preserveAspectRatio="none" aria-hidden="true">
+<path d="M-5 226 C80 229 48 126 127 128 S174 86 212 76 M718 220C775 221 722 157 816 155S838 55 950 69" />
+<circle cx="212" cy="76" r="6"/><circle cx="718" cy="220" r="6"/>
+</svg>
+<div class="welcomeContent">
+<svg class="uploadGlyph" viewBox="0 0 30 30" aria-hidden="true"><path d="M24 15v9H4V5h12M20 6h8m-4-4v8M4 20l6-6 5 5 4-4 5 5"/><circle cx="11" cy="10" r="1.3"/></svg>
+<h1>Traza una ruta sobre tu foto</h1>
+<p>Arrastra una imagen aquí o elígela en tu equipo.</p>
+<button class="primary" id="openPhoto" data-i="photo">Elegir imagen</button>
+<small>JPG &nbsp; · &nbsp; PNG &nbsp; · &nbsp; WebP</small>
+</div>
+</div>
+<div id="homeError" role="alert"></div>
+<div class="row galleryHead"><h2>Empieza con un ejemplo</h2><small>Proyectos editables</small></div>
+<div class="gallery">
+<button data-demo="0"><img src="data:image/jpeg;base64,@@DEMO0@@" alt=""><span><b>Bahía Norte</b><small>Ruta con parada</small></span><i>↗</i></button>
+<button data-demo="1"><img src="data:image/jpeg;base64,@@DEMO1@@" alt=""><span><b>Alto Verde</b><small>Perímetro de un lote</small></span><i>↗</i></button>
+<button data-demo="2"><img src="data:image/jpeg;base64,@@DEMO2@@" alt=""><span><b>Costa</b><small>Vista cenital</small></span><i>↗</i></button>
+</div>
+</section>
+<main hidden>
+<section>
+<nav aria-label="Herramientas del lienzo">
+<div class="group tools">
+<button id="pen" title="Pluma · Añadir y mover puntos (P)" aria-label="Pluma · Añadir y mover puntos (P)" data-i="pen"><span>Pluma</span></button>
+<button id="station" title="Insertar una parada entre dos puntos (I)" aria-label="Insertar una parada entre dos puntos (I)" data-i="stop"><span>Parada</span></button>
+<button id="hand" title="Desplazar la foto (H o espacio y arrastre)" aria-label="Desplazar la foto (H o espacio y arrastre)" data-i="hand"><span>Mano</span></button>
+<div class="sep"></div>
+<button id="undo" title="Deshacer (Ctrl + Z)" aria-label="Deshacer (Ctrl + Z)" data-i="undo"></button><button id="redo" title="Rehacer (Ctrl + Mayús + Z)" aria-label="Rehacer (Ctrl + Mayús + Z)" data-i="redo"></button>
+<button id="remove" title="Borrar punto seleccionado (Supr)" aria-label="Borrar punto seleccionado (Supr)" data-i="remove"></button>
+<button id="fresh" title="Nueva ruta" aria-label="Nueva ruta" data-i="plus"></button>
+</div>
+<div class="group zoom">
+<button id="less" title="Alejar" aria-label="Alejar" data-i="minus"></button><button id="zoom" title="Restablecer zoom">100 %</button><button id="more" title="Acercar" aria-label="Acercar" data-i="plus"></button>
+<button id="fit" title="Ajustar foto (0)" aria-label="Ajustar foto (0)" data-i="fit"></button><div class="sep"></div><button id="preview" title="Vista sin guías (Esc)" aria-label="Vista sin guías (Esc)" data-i="eye"><span>Vista previa</span></button>
+</div></nav>
+<div id="stage"><canvas id="art" tabindex="0" aria-label="Trazado en la foto"></canvas><canvas id="guides" aria-hidden="true"></canvas></div>
+<div id="helper"><p id="tip" aria-live="polite"></p>
+<div class="group" id="nodeRow" hidden><strong id="role"></strong><input id="name" type="text" maxlength="30" placeholder="Nombre opcional" aria-label="Nombre del punto">
+<button id="resetName" class="mini" title="Restablecer posición del nombre">Auto</button><button id="asStop" class="mini"></button><button id="curve" class="mini"></button>
+<button id="delete" class="mini">Eliminar</button></div></div>
+<footer><button id="home" data-i="home" title="Ir al inicio" aria-label="Inicio"></button><button id="play" title="Reproducir (espacio)" aria-label="Reproducir"></button><input id="progress" type="range" min="0" max="1000" value="1000" aria-label="Tiempo"><span id="clock"></span><button id="loop" data-i="loop" title="Repetir" aria-label="Repetir" aria-pressed="false"></button></footer>
+</section>
+
+
+<aside>
+<div class="tabs" role="group" aria-label="Panel de ajustes">
+<button id="designTab" aria-controls="designPane" data-i="pen">Diseño</button>
+<button id="typeTab" aria-controls="typePane" data-i="letter">Texto</button>
+<button id="motionTab" aria-controls="motionPane" data-i="movie">Animación</button>
+</div>
+<div id="panelBody">
+<div id="designPane">
+<article>
+<div class="choices composition"><button id="route" data-i="road">Ruta</button><button id="lot" data-i="polygon">Lote</button></div>
+<div id="stops">
+<div class="row"><h2>Recorrido</h2><div class="group"><button id="reverse" class="mini" data-i="swap">Invertir</button><button id="addPoint" class="mini">+ Parada</button></div></div>
+<p id="emptyHelp">Haz clic en la foto para marcar el inicio.</p>
+<div id="pointList"></div>
+<p id="nextHelp"></p>
+</div>
+<input id="lotLabel" aria-label="Nombre del terreno" type="text" maxlength="30" placeholder="Nombre del lote" hidden>
+</article>
+<article>
+<div class="row"><h2>Estilo</h2><span id="lookName"></span></div>
+<select hidden id="preset" aria-label="Estilo predefinido"></select>
+<div id="looks" role="group" aria-label="Estilos del trazado"></div>
+<div class="choices"><button id="solid" aria-pressed="true"><svg viewBox="0 0 22 18"><path d="M1 9H21"/></svg>Continua</button><button id="dashed" aria-pressed="false"><svg viewBox="0 0 22 18"><path d="M1 9H6M10 9H14M18 9H21"/></svg>Discontinua</button></div>
+<div class="row"><label for="color">Color</label><div id="swatches" class="group"><input type="color" id="color" value="#ffbe5b" title="Personalizar color"><div class="sep"></div></div></div>
+
+<label class="slider" ><span>Grosor <output></output></span><input type="range" id="width" min="1" max="20" step="1" value="4" data-unit=" px" aria-label="Grosor"></label><label class="slider" id="dashCtrl"><span>Guion <output></output></span><input type="range" id="dash" min="6" max="50" step="1" value="20" data-unit=" px" aria-label="Guion"></label><label class="slider" ><span>Perspectiva <output></output></span><input type="range" id="depth" min="0" max="100" step="1" value="87" data-unit=" %" aria-label="Perspectiva"></label>
+<label class="row">Marcadores<input id="pins" type="checkbox" checked></label>
+
+</article>
+<details><summary>Iluminación</summary><article>
+<label class="slider" ><span>Resplandor <output></output></span><input type="range" id="glow" min="0" max="100" step="1" value="85" data-unit=" %" aria-label="Resplandor"></label><label class="slider" ><span>Reflejo <output></output></span><input type="range" id="shine" min="0" max="100" step="1" value="83" data-unit=" %" aria-label="Reflejo"></label><label class="slider" ><span>Vidrio del pin <output></output></span><input type="range" id="glass" min="0" max="100" step="1" value="90" data-unit=" %" aria-label="Vidrio del pin"></label><label class="slider" ><span>Luz del suelo <output></output></span><input type="range" id="pool" min="0" max="100" step="1" value="78" data-unit=" %" aria-label="Luz del suelo"></label>
+<label class="row">Punto de luz<input type="checkbox" id="tipLight" checked></label></article></details>
+<details><summary>Fotografía</summary><article>
+<label class="slider" ><span>Nubes <output></output></span><input type="range" id="cloud" min="0" max="100" step="1" value="9" data-unit=" %" aria-label="Nubes"></label><label class="slider" ><span>Desaturación <output></output></span><input type="range" id="desat" min="0" max="100" step="1" value="35" data-unit=" %" aria-label="Desaturación"></label><label class="slider" ><span>Oscurecer <output></output></span><input type="range" id="dim" min="0" max="80" step="1" value="15" data-unit=" %" aria-label="Oscurecer"></label></article></details>
+
+</div>
+<div id="typePane" hidden><article>
+<h2>Etiquetas del mapa</h2>
+<label class="row">Mostrar nombres<input type="checkbox" checked id="names"></label>
+<div id="nameControls">
+<input type="text" placeholder="Nombre del lote" id="lotName" maxlength="30" aria-label="Nombre del lote">
+<div class="row"><select id="font" style="min-width:0;flex:1" aria-label="Tipografía"><option>Arial</option><option>Segoe UI</option><option>Verdana</option><option>Georgia</option><option>Times New Roman</option><option>Trebuchet MS</option><option>Courier New</option><option>Impact</option></select><button id="fontBtn">Cargar fuente</button><input hidden type="file" id="fontFile" accept=".otf,.ttf,.woff,.woff2"></div>
+<div id="fontInfo" class="row" hidden><small id="fontStatus" role="status"></small><button id="forgetFont" class="mini" title="Quitar fuente del editor">Quitar</button></div>
+<label class="slider" ><span>Tamaño <output></output></span><input type="range" id="fontScale" min="70" max="170" step="1" value="100" data-unit=" %" aria-label="Tamaño"></label><label class="slider" ><span>Altura <output></output></span><input type="range" id="rise" min="25" max="240" step="1" value="80" data-unit=" px" aria-label="Altura"></label><label class="row">Color del texto<input type="color" id="textColor" value="#ffffff" aria-label="Color del texto"></label></div>
+</article><p class="assist">Para cambiar un nombre, selecciona el punto en la foto. Arrastra su etiqueta en vertical para cambiar la altura sin alterar la ruta.</p></div>
+<div id="motionPane" hidden>
+<article><h2>Animación</h2>
+<label class="row">Cámara<select id="camtype"><option value="follow">Seguir línea</option><option value="pull">Retroceso</option><option value="fixed">Cámara fija</option></select></label>
+<label class="slider" ><span>Acercamiento <output></output></span><input type="range" id="camera" min="0" max="110" step="1" value="59" data-unit=" %" aria-label="Acercamiento"></label><label class="slider" ><span>Recorrido <output></output></span><input type="range" id="duration" min="2" max="20" step="0.5" value="8" data-unit=" s" aria-label="Duración del recorrido"></label>
+<label class="slider"><span>Pausa final <output></output></span><input type="range" id="hold" min="2" max="3" step="0.5" value="2.5" data-unit=" s" aria-label="Pausa final"></label>
+<label class="slider"><span>Elevar pin <output></output></span><input type="range" id="lift" min="0" max="100" value="70" data-unit=" %" aria-label="Elevación del pin"></label>
+<label class="row">Ritmo<select id="ease"><option value="ease">Suave</option><option value="linear">Constante</option><option value="fast">Salida rápida</option></select></label>
+</article>
+
+<article><div class="row" style="margin:0 0 12px"><span>Duración total</span><output id="fullTime"></output></div><button id="runMotion" class="primary">Ver animación</button></article>
+<p class="assist">El acercamiento de cámara se verá en el video. El zoom del lienzo solo sirve para editar.</p>
+</div>
+</div>
+</aside></main>
+<dialog id="pop"><div class="row"><h2>Exportar ruta</h2><button id="close" aria-label="Cerrar">×</button></div>
+<select id="format" aria-label="Formato de exportación"><option value="video">Video · MP4</option><option value="svg">Figma · SVG</option><option value="ae">After Effects · JSX</option><option value="still">Fotograma · PNG</option><option value="project">Proyecto editable · JSON</option></select>
+<select id="quality" aria-label="Calidad del video"><option value="max">Máxima</option><option value="small">Ligera</option></select><p id="details"></p><p id="status" role="status"></p><button id="download" class="primary" data-i="down">Descargar</button></dialog>
+<script>
+const demoImage="data:image/png;base64,@@IMAGE@@";
+@@SCRIPT@@
+</script></body></html>
+
