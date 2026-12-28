@@ -38,43 +38,30 @@ function routeFraction(pr){
  return bendPace(cl(d))
 }
 
-// Ease into the limits of the photo without a sudden pan stop.
-function boundedPan(target,span,room){
- if(span<=0)return 0;
- const radius=Math.min(span*.38,room*.56);
- // A soft maximum and minimum keep a little motion even near image edges.
- const soft=x=>Math.max(x,0)+radius*Math.log1p(Math.exp(-Math.abs(x)/radius));
- return soft(target)-soft(target-span)
+// Frame the moving tip, never the bounding box of all previous labels.
+// Use a single lens for the trip. A route near a photo edge needs more
+// magnification, but changing focal length at every turn causes pumping.
+let edgeSamples,edgeSpace;
+function tripZoom(amount){
+ if(edgeSamples!==samples){
+  edgeSamples=samples;
+  edgeSpace=.5;
+  for(const p of samples)edgeSpace=Math.min(edgeSpace,p.x/W,1-p.x/W,p.y/H,1-p.y/H)
+ }
+ const required=.415/Math.max(.01,edgeSpace);
+ return Math.min(3.5,Math.max(1+amount,Math.min(required,1+amount*(lot?1.6:2.2))))
 }
-// Reserve space for nearby names without tying the camera to faraway stops.
-// Use the same limits for the whole move, even before a label is revealed.
-let framedSamples,extents;
-function framing(plan,z,zoom){
- if(framedSamples!==samples){
-  framedSamples=samples;
-  let minX=W,minY=H,maxX=0,maxY=0;
-  for(const p of samples){
-   minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);
-   maxX=Math.max(maxX,p.x);maxY=Math.max(maxY,p.y)
-  }
-  extents={minX,minY,maxX,maxY}
- }
- let x0=0,y0=0,x1=(z-1)*W,y1=(z-1)*H;
- const pad=plan.size*.84;
- for(const item of plan.items){
-  const {cx,cy,w,y}=item;
-  const half=w/2+pad;
-  if((extents.maxX-cx)*zoom+half<W*.73)x1=Math.min(x1,cx*z-half);
-  if((cx-extents.minX)*zoom+half<W*.73)x0=Math.max(x0,cx*z+half-W);
-  if((extents.maxY-cy)*zoom+pad*1.55<H*.73)y1=Math.min(y1,cy*z-pad*1.55);
-  if((y-extents.minY)*zoom+pad<H*.73)y0=Math.max(y0,y*z+pad-H);
- }
- const range=(a,b,full)=>{
-   if(!full)return [0,0];
-   const w=smooth5(((b-a)/full-.1)/.18);
-   return [a*w,lerp(full,b,w)]
- };
- return [range(x0,x1,(z-1)*W),range(y0,y1,(z-1)*H)]
+
+// Smoothly ease into each physical edge. Outside this narrow band the
+// position is exact. Do not synthesize or mirror any part of the map.
+function fitAxis(ideal,span,edge){
+ if(span<=0)return 0;
+ const r=Math.min(edge*.085,span*.46);
+ if(ideal<=-r)return 0;
+ if(ideal>=span+r)return span;
+ if(ideal<r)return (ideal+r)**2/(4*r);
+ if(ideal>span-r)return span-(span-ideal+r)**2/(4*r);
+ return ideal
 }
 function tracking(frac,t,editing,plan){
  const amount=num('camera')/100,kind=$('camtype').value;
@@ -83,37 +70,36 @@ function tracking(frac,t,editing,plan){
   const z=1+amount*(1-smooth5(t));
   g.translate((1-z)*W*.5,(1-z)*H*.5);g.scale(z,z);return
  }
- // Sample symmetrically in time, after the path timing is applied. This
- // gives the same gentle turn when playing, scrubbing or encoding offline.
- const span=Math.min(.068,.48/num('duration'),t,.82-t);
- let q=at(frac*total);
+ const tip=at(frac*total),zoom=tripZoom(amount);
+ const dest=plan.items.find(l=>l.dest),end=pts.at(-1);
+ const above=lot?0:dest?end.y-dest.cy:yes('pins')?pinHeight(end):0;
+ // Leave space for the pin without pulling the camera toward the last
+ // point prematurely. The axes remain attached to the actual path tip.
+ const upperMargin=Math.max(plan.size*1.6,H*.085);
+ const needed=above?Math.max(1,(H*.595-upperMargin)/above):zoom;
+ const finish=smooth5((t-.55)/.31);
+ const z=lot?lerp(zoom,1,smooth5((t-.59)/.41)):lerp(zoom,Math.min(zoom,needed),finish);
+ const targetY=lerp(.505,Math.max(.505,Math.min(.61,(above*Math.min(zoom,needed)+upperMargin)/H)),finish);
+ const xpan=x=>fitAxis(x*z-W*.5,(z-1)*W,W);
+ const ypan=y=>fitAxis(y*z-H*targetY,(z-1)*H,H);
+ const exactX=xpan(tip.x),exactY=ypan(tip.y);
+ // Filter the pan itself, so the camera can ease into a turn or edge.
+ // Bound the filter's deviation from the true on-screen position.
+ const span=Math.min(.053,.39/num('duration'),t,.82-t);
+ let dx=exactX,dy=exactY;
  if(span>1e-6){
   let x=0,y=0,w=0;
   for(let j=-12;j<=12;j++){
-   const s=j/12,k=(1-s*s)**3,v=at(routeFraction(t+s*span)*total);
-   x+=v.x*k;y+=v.y*k;w+=k
+   const u=j/12,k=(1-u*u)**3,p=at(routeFraction(t+u*span)*total);
+   x+=xpan(p.x)*k;y+=ypan(p.y)*k;w+=k
   }
-  q={x:x/w,y:y/w}
+  const correct=(axis,v,size,tipPos)=>{
+   const maxShift=Math.max(0,Math.min(.032*size,tipPos*.38,(size-tipPos)*.38));
+   return maxShift>0?axis+maxShift*Math.tanh((v-axis)/maxShift):axis
+  };
+  dx=correct(dx,x/w,W,tip.x*z-exactX);
+  dy=correct(dy,y/w,H,tip.y*z-exactY)
  }
- // Hold the close framing to the end. Only the destination and current
- // point need space; distant labels travel naturally with the photo.
- const dest=plan.items.find(l=>l.dest);
- const end=pts.at(-1);
- const subject=lot?center():end;
- const above=dest?subject.y-dest.cy:yes('pins')?pinHeight(subject):0;
- const maxZoom=above>0?Math.max(1,(H*.90-plan.size)/above):Infinity;
- const zoom=Math.min(1+amount,maxZoom);
- const closeLot=lot?smooth5((t-.49)/.46):0;
- const z=1+(zoom-1)*(.94+.06*smooth5(frac))*(1-closeLot);
- const settle=smooth5((frac-.72)/.28);
- const focusX=q.x;
- const focusY=q.y;
- const lift=lot?0:settle*Math.max(0,above*z+plan.size-H*.57);
- const aimX=focusX*z-W*.50;
- const aimY=focusY*z-H*.57-lift;
- const [[x0,x1],[y0,y1]]=lot?[[0,(z-1)*W],[0,(z-1)*H]]:framing(plan,z,zoom);
- const dx=x0+boundedPan(aimX-x0,x1-x0,W*.245);
- const dy=y0+boundedPan(aimY-y0,y1-y0,H*.245);
  g.translate(-dx,-dy);g.scale(z,z)
 }
 function stations(f,editing){
