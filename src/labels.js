@@ -63,7 +63,7 @@ function drawNames(plan,pr,editing){
   const opacity=labelAlpha(l,pr,editing);
   if(opacity<=0)continue;
   const cx=l.cx*m.a+m.e,cy=l.cy*m.d+m.f;
-  const x=l.x*m.a+m.e,y=l.base*m.d+m.f;
+  const x=l.x*m.a+m.e,y=(editing?l.y:l.base)*m.d+m.f;
   const end=cy+size*.72;
   g.globalAlpha=opacity;
   if(y>end+2*B){

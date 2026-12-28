@@ -142,11 +142,11 @@ function render(pr=progress,editing=false){
   }
   pathLine(end,t);stations(f,editing);
   if(yes('pins')&&!lot){let a=pts[0];rings(a.x,a.y,B*.36,t,.86);circle(a.x,a.y,B*6,'white')}
-  if(yes('tipLight')&&f>0){
+  if(!editing&&yes('tipLight')&&f>0){
    let q=at(end),u=B*(1-.53*arrival);
    blob(q.x,q.y,68*u,49*u,hex(),.94);blob(q.x,q.y,78*u,3*u,'#fffbde',.93);blob(q.x,q.y,21*u,21*u,'#ffffff',1);circle(q.x,q.y,6*u,'#ffffff')
   }
-  if(yes('pins')&&(!lot||pts.length>2))pin(p,arrival,t,editing?1:pr)
+  if(!editing&&yes('pins')&&(!lot||pts.length>2))pin(p,arrival,t,pr)
  }
  drawNames(plan,pr,editing);g.restore()
 }

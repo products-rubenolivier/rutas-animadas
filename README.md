@@ -24,6 +24,8 @@ En **Texto → Cargar fuente**, elige un archivo TTF, OTF, WOFF o WOFF2 de hasta
 
 Para trabajar en otro equipo, guarda el proyecto JSON. Incluye únicamente la fuente personalizada activa. Las fuentes incluidas en proyectos ajenos se abren temporalmente. Revisa los permisos de la tipografía antes de compartir el archivo.
 
+Mientras dibujas o ajustas un punto, el pin y el destello de llegada permanecen ocultos. Usa **Vista previa** para ver el resultado con el pin elevado. Al reproducir o exportar, el pin aparece al llegar al destino si **Marcadores** está activo.
+
 ## Controles del lienzo
 
 | Acción | Control |
