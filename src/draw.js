@@ -20,7 +20,10 @@ function noise(){
 }
 noise();
 function bg(){
- photo.width=W;photo.height=H;const c=photo.getContext('2d');c.fillStyle='#131c24';c.fillRect(0,0,W,H);
+ // Keep detail for close crops even when the editing canvas is smaller.
+ const density=Math.max(1,Math.min(img.width/W,img.height/H,3.5,8192/Math.max(W,H),Math.sqrt(20000000/(W*H))));
+ photo.width=Math.round(W*density);photo.height=Math.round(H*density);
+ const c=photo.getContext('2d');c.setTransform(photo.width/W,0,0,photo.height/H,0,0);c.fillStyle='#131c24';c.fillRect(0,0,W,H);
  c.imageSmoothingQuality='high';c.filter='saturate('+(100-num('desat'))+'%) brightness('+(100-num('dim'))+'%)';c.drawImage(img,0,0,W,H);c.filter='none';
  const grad=c.createLinearGradient(0,0,0,H);
  grad.addColorStop(0,'#01183747');grad.addColorStop(.45,'#06121e00');grad.addColorStop(1,'#00112030');c.fillStyle=grad;c.fillRect(0,0,W,H)
@@ -64,12 +67,12 @@ function pinHeight(p){
 }
 function pin(p,f,t,pr){
  if(f<=0)return;const x=p.x,y=p.y,col=hex(),glass=num('glass')/100,light=num('pool')/100;
- const u=B*(lot?1.12:1)*(.93+.075*Math.sin(f*PI))*(.83+f*.17)*cl((pinHeight(p)-pinElevation(p))/(142*B*(lot?1.12:1)),.08,1);
+ const u=B*(lot?1.12:1)*(.88+.05*f)*cl((pinHeight(p)-pinElevation(p))/(142*B*(lot?1.12:1)),.08,1);
  g.save();g.globalAlpha*=f;
  blob(x,y,205*u,71*u,col,light*(lot?.42:.8));blob(x,y,80*u,25*u,'#fff3cc',light*(lot?.64:1));blob(x,y,179*u,3*u,col,light*.92);
  rings(x,y,u,t,1);
- const rise=cl((pr-.796)/.174),depth=pinElevation(p);
- const lift=depth*(sm(rise)+.095*Math.sin(rise*PI)**2*sm(rise*2.5));
+ const rise=cl((pr-.835)/.165),depth=pinElevation(p);
+ const lift=depth*smooth5(rise);
  const view=g.getTransform();
  const drift=lift*.32*((view.a*x+view.e-W/2)/W);
  const size=u*(1+lift/(B*1500));
@@ -82,7 +85,7 @@ function pin(p,f,t,pr){
  let gr=g.createLinearGradient(-45,-97,45,-60);
  for(let [pos,c] of [[0,'#ffffff'],[.25,col],[.47,'#ffffff'],[.7,col],[1,'#fff5dc']])gr.addColorStop(pos,c);
  g.save();g.clip(shape);g.globalAlpha*=glass*.88;
- if(glass>0){g.drawImage(photo,cl(x-40*u,0,W-80*u),cl(y-lift-130*u,0,H-120*u),80*u,120*u,-49,-142,98,154)}
+ if(glass>0){g.drawImage(photo,cl(x-40*u,0,W-80*u)*photo.width/W,cl(y-lift-130*u,0,H-120*u)*photo.height/H,80*u*photo.width/W,120*u*photo.height/H,-49,-142,98,154)}
  g.fillStyle=col+'4d';g.fill(shape);g.fillStyle='#ffffff36';g.beginPath();g.ellipse(-14,-123,63,33,-.45,0,2*PI);g.fill();g.restore();
  g.shadowBlur=20*u*num('glow')/100;g.shadowColor=col;g.lineWidth=6+glass*5;g.strokeStyle=glass>.02?gr:'#ffffff';g.stroke(shape);
  g.lineWidth=1.4;g.strokeStyle='#ffffff';g.stroke(shape);circle(0,-92,18,'#ffffff',glass<.25?4:0);
@@ -121,20 +124,14 @@ function pathLine(end,t){
  if(sh&&end>40){let p=at(shineCenter);let h=sh*Math.sin(PI*shineCenter/end);
  blob(p.x,p.y,78*B,14*B,c,h*.78);blob(p.x,p.y,24*B,12*B,'#fffddb',h)}
 }
-function routeFraction(pr){
- let f=cl((pr-.045)/.755);
- if($('ease').value==='ease')return .41*f+.59*sm(f);
- if($('ease').value==='fast')return 1-(1-f)**2;
- return f
-}
 function render(pr=progress,editing=false){
  pr=motionFraction(pr);
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.save();let t=pr*num('duration');
  const f=editing?1:routeFraction(pr),plan=makeLabelPlan();
- tracking(f,pr,editing,plan);g.drawImage(photo,0,0);
- if(num('cloud')){g.save();g.globalAlpha=num('cloud')/100;g.drawImage(fog,(-.22+pr*.17)*W,(-.08-pr*.08)*H,W*1.31,H*1.24);g.restore()}
+ tracking(f,pr,editing,plan);g.imageSmoothingQuality="high";g.drawImage(photo,0,0,W,H);
+ if(num('cloud')){g.save();g.globalAlpha=num('cloud')/100;g.drawImage(fog,(-.22+smooth5(pr)*.12)*W,(-.08-smooth5(pr)*.055)*H,W*1.31,H*1.24);g.restore()}
  if(total>.1){
-  let end=total*f,arrival=editing?1:sm((pr-.77)/.09),p=center();
+  let end=total*f,arrival=editing?1:smooth5((pr-.804)/.105),p=center();
   if(lot&&pts.length>2){
    g.save();g.beginPath();g.moveTo(samples[0].x,samples[0].y);for(let q of samples)g.lineTo(q.x,q.y);g.closePath();g.clip();
    g.globalCompositeOperation='screen';g.globalAlpha=.32*num('pool')/100*(.2+.8*f);g.fillStyle=hex();g.fill();
@@ -142,8 +139,8 @@ function render(pr=progress,editing=false){
   }
   pathLine(end,t);stations(f,editing);
   if(yes('pins')&&!lot){let a=pts[0];rings(a.x,a.y,B*.36,t,.86);circle(a.x,a.y,B*6,'white')}
-  if(!editing&&yes('tipLight')&&f>0){
-   let q=at(end),u=B*(1-.53*arrival);
+  if(!editing&&yes('tipLight')){
+   let q=at(end),u=B*(1-.53*arrival)/Math.sqrt(g.getTransform().a);
    blob(q.x,q.y,68*u,49*u,hex(),.94);blob(q.x,q.y,78*u,3*u,'#fffbde',.93);blob(q.x,q.y,21*u,21*u,'#ffffff',1);circle(q.x,q.y,6*u,'#ffffff')
   }
   if(!editing&&yes('pins')&&(!lot||pts.length>2))pin(p,arrival,t,pr)

@@ -15,7 +15,7 @@ function routeSVG(){
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><path d="'+d+(lot?'Z':'')+'" stroke="'+hex()+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+f(num('width')*B)+'" fill="'+(lot?hex():'none')+'" fill-opacity="0.2"'+dash+'/></svg>'
 }
 function afterEffects(){
- const args={w:W,h:H,sec:num('duration'),clip:clipSeconds(),vertices:pts.map(p=>[p.x,p.y]),incoming:pts.map(p=>[p.ix,p.iy]),outgoing:pts.map(p=>[p.ox,p.oy]),closed:lot,rgb:hex().slice(1).match(/../g).map(x=>parseInt(x,16)/255),width:num('width')*B,dash:dashed?num('dash')*B:0,glow:num('glow'),ease:$('ease').value};
+ const args={w:W,h:H,sec:num('duration'),clip:clipSeconds(),vertices:pts.map(p=>[p.x,p.y]),incoming:pts.map(p=>[p.ix,p.iy]),outgoing:pts.map(p=>[p.ox,p.oy]),closed:lot,rgb:hex().slice(1).match(/../g).map(x=>parseInt(x,16)/255),width:num('width')*B,dash:dashed?num('dash')*B:0,glow:num('glow'),progress:Array.from({length:121},(_,k)=>routeFraction(k/120)),ease:$('ease').value};
  return '('+function(m){
  app.beginUndoGroup("Rutas - Ruta editable");
  try{
@@ -31,7 +31,7 @@ function afterEffects(){
  stroke.property("ADBE Vector Stroke Width").setValue(m.width);stroke.property("ADBE Vector Stroke Line Cap").setValue(2);
  if(m.dash>0){var dash=stroke.property("ADBE Vector Stroke Dashes");dash.addProperty("ADBE Vector Stroke Dash 1").setValue(m.dash);dash.addProperty("ADBE Vector Stroke Gap 1").setValue(m.dash*.54+m.width*.8)}
  var end=group.addProperty("ADBE Vector Filter - Trim").property("ADBE Vector Trim End");
- for(var j=0;j<=20;j++){var u=j/20;var f=m.ease==="linear"?u:m.ease==="fast"?1-(1-u)*(1-u):.41*u+.59*u*u*(3-2*u);end.setValueAtTime(m.sec*(.045+.755*u),100*f)}
+ for(var j=0;j<m.progress.length;j++)end.setValueAtTime(m.sec*j/(m.progress.length-1),100*m.progress[j]);
  if(m.glow){var halo=sh.duplicate();halo.name="Resplandor";halo.moveAfter(sh);halo.property("ADBE Transform Group").property("ADBE Opacity").setValue(m.glow);halo.blendingMode=BlendingMode.ADD;
  try{halo.property("ADBE Effect Parade").addProperty("ADBE Gaussian Blur 2").property(1).setValue(m.width*3)}catch(err){}}
  c.openInViewer()

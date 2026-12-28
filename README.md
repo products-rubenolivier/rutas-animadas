@@ -39,6 +39,8 @@ Mientras dibujas o ajustas un punto, el pin y el destello de llegada permanecen 
 | Deshacer y rehacer | Ctrl + Z y Ctrl + Mayús + Z, o Cmd en Mac |
 | Reproducir o pausar | Espacio |
 
+**Seguir línea** acompaña la punta de la ruta desde el origen hasta el destino y conserva el acercamiento al llegar. En **Animación**, elige **Suave** para frenar en las curvas. Empieza con 60 % en una foto vertical o 75 % en una toma cenital. Con fotos detalladas puedes subir el acercamiento hasta 250 % adicional. Para mantener el destino visible, el editor puede reducir el aumento. Los nombres lejanos pueden quedar fuera del encuadre mientras la cámara avanza. Usa **Cámara fija** para mantener todo el mapa visible.
+
 El zoom de trabajo permite acercarse hasta 12 veces. Solo los ajustes de cámara afectan al video.
 
 ## Salidas y límites

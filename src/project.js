@@ -47,7 +47,7 @@ async function loadImage(source,name,idx=-1,state=null){
    pts[3].stop=pts[4].stop=true;pts[0].name='Playa';pts[0].ly=-69;pts[3].ly=-135;pts[3].name='Acantilado';pts[4].name='Bahía';pts.at(-1).name='Mirador';
 
   }
-  rebuild();theme([0,1,3][idx]);$('pool').value=[72,48,57][idx];$('glow').value=[78,66,68][idx];$('width').value=[4,5,5][idx];$('camera').value=[43,23,34][idx];$('cloud').value=[7,10,50][idx];$('lift').value=[74,68,55][idx];$('fontScale').value=[96,108,104][idx];$('camtype').value=idx===1?'pull':'follow';
+  rebuild();theme([0,1,3][idx]);$('pool').value=[72,48,57][idx];$('glow').value=[78,66,68][idx];$('width').value=[4,5,5][idx];$('camera').value=[60,32,76][idx];$('cloud').value=[7,10,50][idx];$('lift').value=[74,68,55][idx];$('fontScale').value=[96,108,104][idx];$('camtype').value='follow';
  }else{$('pins').checked=true;$('lotName').value='';$('lotLabel').value=''}
  rebuild();bg();resetView();sync();paint();fontStatus();
 }

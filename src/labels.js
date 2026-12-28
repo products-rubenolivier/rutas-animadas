@@ -39,10 +39,10 @@ function labelAlpha(l,pr,editing){
  if(editing)return 1;
  // Start exactly once, independently of the camera or viewport edge.
  let start=0;
- if(l.dest)start=.825;
+ if(l.dest)start=.84;
  else if(l.i>0){
   const d=(stationD[l.i]||0)/(total||1);
-  let low=0,high=.80;
+  let low=0,high=.82;
   for(let k=0;k<14;k++){
    const mid=(low+high)/2;
    if(routeFraction(mid)<d)low=mid;else high=mid;
@@ -60,10 +60,15 @@ function drawNames(plan,pr,editing){
  g.save();g.resetTransform();g.shadowColor='transparent';g.shadowBlur=0;
  nameStyle(size);
  for(const l of items){
-  const opacity=labelAlpha(l,pr,editing);
+  let opacity=labelAlpha(l,pr,editing);
   if(opacity<=0)continue;
   const cx=l.cx*m.a+m.e,cy=l.cy*m.d+m.f;
   const x=l.x*m.a+m.e,y=(editing?l.y:l.base)*m.d+m.f;
+  if(!editing&&$('camtype').value==='follow'){
+   const margin=Math.min(cx-l.w/2,W-cx-l.w/2,cy-size*.48,H-cy-size*.48);
+   opacity*=smooth5(margin/(size*.78));
+   if(!opacity)continue
+  }
   const end=cy+size*.72;
   g.globalAlpha=opacity;
   if(y>end+2*B){
